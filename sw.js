@@ -1,5 +1,5 @@
 // Fresh copy when online, saved copy when offline or slow.
-const CACHE = "trips-v1";
+const CACHE = "trips-v2";
 const FILES = [
   "./", "./index.html", "./manifest.webmanifest",
   "./hong-kong/", "./hong-kong/index.html", "./hong-kong/scenes.js", "./hong-kong/manifest.webmanifest",

@@ -13,7 +13,9 @@
 :root{--c:#3a4fa3;--ink:#1b1f2a;--soft:#5a6070;--link:var(--c);--rail:var(--c);--bg:color-mix(in srgb,var(--c) 6%,#fff);--card:#fff;--rule:color-mix(in srgb,var(--c) 18%,#fff);--tip:color-mix(in srgb,var(--c) 11%,#fff)}
 @media (prefers-color-scheme:dark){:root{--ink:#f0f1f5;--soft:#adb2c0;--link:color-mix(in srgb,var(--c) 45%,#fff);--rail:color-mix(in srgb,var(--c) 72%,#fff);--bg:color-mix(in srgb,var(--c) 9%,#101116);--card:color-mix(in srgb,var(--c) 14%,#181a20);--rule:color-mix(in srgb,var(--c) 28%,#24262e);--tip:color-mix(in srgb,var(--c) 24%,#16181e)}}
 *,*:before,*:after{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(68px + env(safe-area-inset-bottom));overflow-x:hidden;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,nav,.map,.back{-webkit-user-select:none;user-select:none;touch-action:manipulation}
+button:active,.map:active{opacity:.7}
 .in{max-width:640px;margin:0 auto}
 header{position:relative;height:clamp(300px,82vw,400px);max-width:640px;margin:0 auto;overflow:hidden;color:#fff}
 header>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -21,13 +23,13 @@ header div{position:relative;padding:calc(20px + env(safe-area-inset-top)) 20px 
 .back{position:absolute;right:20px;top:calc(9px + env(safe-area-inset-top));display:inline-flex;align-items:center;min-height:44px;color:#fff;font-size:14px;font-weight:600;text-underline-offset:3px}
 header p{margin:0;font-size:14px;font-weight:600}
 header h1{font-size:clamp(30px,9vw,42px);line-height:1.05;font-weight:800;letter-spacing:-.02em;margin:6px 0 0;max-width:11em;text-wrap:balance}
-nav{position:sticky;top:0;z-index:2;background:var(--card);border-bottom:1px solid var(--rule)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:3;background:var(--card);border-top:1px solid var(--rule);padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -4px 18px color-mix(in srgb,var(--c) 14%,transparent)}
 nav .in{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:8px}
 nav [role=tab]{font:inherit;font-size:12px;line-height:1.2;min-height:50px;padding:4px 0;border:0;border-radius:12px;background:none;color:var(--soft);cursor:pointer}
 nav [role=tab] b{display:block;font-size:18px;color:var(--ink)}
 nav [aria-selected=true],nav [aria-selected=true] b{color:#fff}
 nav [aria-selected=true]{background:var(--c)}
-#now{display:block;width:100%;border:0;background:var(--tip);color:var(--ink);font:inherit;font-size:14px;line-height:1.35;text-align:left;padding:8px 20px;min-height:44px;cursor:pointer}
+#now{position:sticky;top:0;z-index:2;display:block;width:100%;border:0;background:var(--tip);color:var(--ink);font:inherit;font-size:14px;line-height:1.35;text-align:left;padding:8px 20px;min-height:44px;cursor:pointer}
 #now span{display:block;max-width:600px;margin:0 auto}
 #now .nx{color:var(--soft)}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #d99a1c;outline-offset:2px}
@@ -35,7 +37,7 @@ main{padding:22px 20px 56px}
 main:focus{outline:none}
 .sub{color:var(--soft);margin:0 0 22px;font-size:17px}
 ol.stops{list-style:none;margin:0 0 8px;padding:0}
-.stop{display:grid;grid-template-columns:36px 1fr;column-gap:14px;scroll-margin-top:136px}
+.stop{display:grid;grid-template-columns:36px 1fr;column-gap:14px;scroll-margin-top:72px}
 .rail{position:relative;color:var(--rail)}
 .rail:before{content:"";position:absolute;left:17px;top:0;bottom:0;border-left:2px dashed var(--rail);opacity:.45}
 .stop:last-child .rail:before{display:none}
@@ -88,7 +90,8 @@ a{color:var(--link)}
 </head>
 <body>
 <header id="hero"></header>
-<nav aria-label="Trip days"><div class="in" role="tablist" id="tabs"></div><button id="now" type="button" aria-label="Go to the current stop"></button></nav>
+<nav aria-label="Trip days"><div class="in" role="tablist" id="tabs"></div></nav>
+<button id="now" type="button" aria-label="Go to the current stop"></button>
 <main class="in" id="view" tabindex="-1"></main>
 <script src="scenes.js"></script>
 <script>
@@ -247,7 +250,24 @@ function show(id,scroll){
   history.replaceState(null,"","#"+d.id);
   if(scroll)scrollTo(0,0);
 }
-tabs.onclick=e=>{const b=e.target.closest("button");if(b)show(b.dataset.id,true)};
+// Change day with a short slide in the direction of travel.
+function go(id){
+  const step=all.findIndex(d=>d.id===id)-all.findIndex(d=>d.id===shown);
+  show(id,true);
+  if(step&&!matchMedia("(prefers-reduced-motion:reduce)").matches)[view,$("#hero")].forEach(x=>x.animate([{transform:`translateX(${step>0?40:-40}px)`,opacity:.3},{transform:"none",opacity:1}],{duration:220,easing:"ease-out"}));
+}
+tabs.onclick=e=>{const b=e.target.closest("button");if(b)go(b.dataset.id)};
+// Swipe left or right. Swipes from the screen edge are left alone: phones use those to go back.
+let from=null;
+addEventListener("touchstart",e=>{const t=e.touches[0];from=e.touches.length===1&&t.clientX>24&&t.clientX<innerWidth-24&&!e.target.closest("nav")?{x:t.clientX,y:t.clientY,at:Date.now()}:null},{passive:true});
+addEventListener("touchend",e=>{
+  if(!from)return;
+  const t=e.changedTouches[0],x=t.clientX-from.x,y=t.clientY-from.y,quick=Date.now()-from.at<700;
+  from=null;
+  if(!quick||Math.abs(x)<60||Math.abs(x)<Math.abs(y)*1.8)return;
+  const next=all[all.findIndex(d=>d.id===shown)+(x<0?1:-1)];
+  if(next)go(next.id);
+},{passive:true});
 try{const w=JSON.parse(store.get("hkwx"));if(w&&w.days&&w.updated>wx.updated)wx=w}catch(e){}
 $("#now").onclick=focusNow;
 bar();focusNow();
@@ -262,6 +282,7 @@ document.addEventListener("visibilitychange",()=>{
   else if(Date.now()-hiddenAt>6e5){bar();focusNow();loadWx()}
   else refresh();
 });
+try{sessionStorage.setItem("trips-open","1")}catch(e){}
 if("serviceWorker" in navigator)navigator.serviceWorker.register("../sw.js");
 </script>
 </body>

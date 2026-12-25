@@ -13,13 +13,14 @@
 <style>
 :root{--bg:#f3f4fa;--card:#fff;--ink:#1b1f2a;--soft:#5a6070;--shade:rgba(58,79,163,.18)}
 @media (prefers-color-scheme:dark){:root{--bg:#12141d;--card:#1d2130;--ink:#f0f1f5;--soft:#adb2c0;--shade:rgba(0,0,0,.4)}}
-*{box-sizing:border-box}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{max-width:640px;margin:0 auto;padding:calc(32px + env(safe-area-inset-top)) 20px 48px}
 h1{font-size:clamp(34px,10vw,46px);line-height:1.05;letter-spacing:-.02em;font-weight:800;margin:0 0 6px}
 .lead{margin:0 0 24px;color:var(--soft);font-size:17px}
 ul{list-style:none;margin:0;padding:0;display:grid;gap:20px}
 .trip{display:block;border-radius:20px;overflow:hidden;background:var(--card);color:inherit;text-decoration:none;box-shadow:0 4px 22px var(--shade)}
+.trip:active{transform:scale(.98)}
 .trip:focus-visible{outline:3px solid #d99a1c;outline-offset:3px}
 .trip svg{display:block;width:100%;height:clamp(190px,52vw,280px)}
 .text{padding:16px 18px 18px}
@@ -48,6 +49,12 @@ function draw(){
   const done=t=>when(t)==="Finished",list=[...trips].sort((a,b)=>done(a)-done(b)||(done(a)?b.from.localeCompare(a.from):a.from.localeCompare(b.from)));
   document.querySelector("#list").innerHTML=list.map(t=>`<li><a class="trip" href="${t.dir}"><svg viewBox="0 90 400 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${t.art}</svg><div class="text"><h2>${t.name}</h2><p>${t.dates}</p><p class="when">${when(t)}</p></div></a></li>`).join("");
 }
+// Opened from the home screen icon during a trip: go straight to it. "All trips" still comes back here.
+try{
+  const app=matchMedia("(display-mode:standalone)").matches||navigator.standalone,now=trips.find(t=>when(t)==="Happening now");
+  if(app&&now&&!sessionStorage.getItem("trips-open"))location.replace(now.dir);
+  sessionStorage.setItem("trips-open","1");
+}catch(e){}
 draw();
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)draw()});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
