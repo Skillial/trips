@@ -1,0 +1,10 @@
+{
+  "name": "Hong Kong Trip",
+  "short_name": "HK Trip",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101a44",
+  "theme_color": "#101a44",
+  "icons": [{ "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }, { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
