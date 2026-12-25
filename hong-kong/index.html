@@ -61,17 +61,16 @@ a{color:var(--link)}
 .picks{list-style:none;margin:10px 0 0;padding:0}
 .picks li{padding:12px 0;border-top:1px solid var(--rule)}
 .picks b,.picks span{display:block;font-size:15px}
-/* Live is always dark, like a departure board */
-:root.live{--c:#f2f2f2;--on:#121212;--ink:#f2f2f2;--soft:#ababab;--link:#f2f2f2;--bg:#0e0e0e;--rule:#2e2e2e;--tip:#a9daf9}
 .live #hero,.live #now{display:none}
 .live main{padding-top:calc(14px + env(safe-area-inset-top))}
-.live nav .today,.live nav .today b{color:var(--now)}
+.live nav .today,.live nav .today b{color:var(--on)}
+.live nav .today{background:var(--c)}
 .top{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:600}
-.top a{position:static}
+.top a{position:static;color:var(--ink)}
 .top h1{font-size:14px;margin:0}
 .up{margin:22px 0 0;font-size:16px;color:var(--soft)}
 .up b{display:block;font-size:22px;line-height:1.25;color:var(--ink)}
-.count{margin:8px 0 14px;font-size:clamp(50px,17vw,72px);line-height:1;font-weight:700;letter-spacing:-.03em;color:var(--now);font-variant-numeric:tabular-nums;white-space:nowrap}
+.count{margin:8px 0 14px;font-size:clamp(50px,17vw,72px);line-height:1;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .count small{font-size:.5em;letter-spacing:0;margin:0 .22em 0 .08em}
 .prog{height:5px;border-radius:3px;background:var(--rule);overflow:hidden}
 .prog i{display:block;height:100%;border-radius:3px;background:var(--now)}
@@ -85,7 +84,7 @@ a{color:var(--link)}
 .cur .fare{font-weight:600}
 .cur .badge{margin:0}
 .acts{display:grid;gap:10px;margin:24px 0 0}
-.acts button{font:inherit;font-weight:600;min-height:50px;padding:8px 16px;border-radius:25px;border:1px solid #4a4a4a;background:none;color:var(--ink);cursor:pointer}
+.acts button{font:inherit;font-weight:600;min-height:50px;padding:8px 16px;border-radius:25px;border:1px solid var(--rule);background:none;color:var(--ink);cursor:pointer}
 .acts .main{background:var(--c);border-color:var(--c);color:var(--on)}
 #now .go{flex:none;font-size:13px;font-weight:700;color:#171717;background:#cdb8f7;border-radius:14px;padding:4px 12px}
 @media (prefers-reduced-motion:reduce){.row .chev{transition:none}}
