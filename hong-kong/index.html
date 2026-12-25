@@ -33,7 +33,7 @@ nav [role=tab] b{display:block;font-size:18px;color:var(--ink)}
 nav [aria-selected=true],nav [aria-selected=true] b{color:var(--on)}
 nav [aria-selected=true]{background:var(--c)}
 #now{position:sticky;top:0;z-index:2;display:block;width:100%;border:0;border-bottom:1px solid var(--rule);background:var(--bg);color:var(--ink);font:inherit;font-size:14px;line-height:1.35;text-align:left;padding:9px 20px;min-height:48px;cursor:pointer}
-#now>span{display:block;max-width:600px;margin:0 auto}
+#now>span{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:600px;margin:0 auto}
 #now b{display:block;font-size:16px;color:var(--link)}
 #now .nx{color:var(--soft)}
 button:focus-visible,a:focus-visible{outline:3px solid var(--link);outline-offset:2px}
@@ -61,40 +61,69 @@ a{color:var(--link)}
 .picks{list-style:none;margin:10px 0 0;padding:0}
 .picks li{padding:12px 0;border-top:1px solid var(--rule)}
 .picks b,.picks span{display:block;font-size:15px}
+/* Live is always dark, like a departure board */
+:root.live{--c:#f2f2f2;--on:#121212;--ink:#f2f2f2;--soft:#ababab;--link:#f2f2f2;--bg:#0e0e0e;--rule:#2e2e2e;--tip:#a9daf9}
+.live #hero,.live #now{display:none}
+.live main{padding-top:calc(14px + env(safe-area-inset-top))}
+.live nav .today,.live nav .today b{color:var(--now)}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:600}
+.top a{position:static}
+.top h1{font-size:14px;margin:0}
+.up{margin:22px 0 0;font-size:16px;color:var(--soft)}
+.up b{display:block;font-size:22px;line-height:1.25;color:var(--ink)}
+.count{margin:8px 0 14px;font-size:clamp(50px,17vw,72px);line-height:1;font-weight:700;letter-spacing:-.03em;color:var(--now);font-variant-numeric:tabular-nums;white-space:nowrap}
+.count small{font-size:.5em;letter-spacing:0;margin:0 .22em 0 .08em}
+.prog{height:5px;border-radius:3px;background:var(--rule);overflow:hidden}
+.prog i{display:block;height:100%;border-radius:3px;background:var(--now)}
+.facts{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:12px;margin:18px 0 0}
+.facts dt{font-size:14px;color:var(--soft)}
+.facts dd{margin:0;font-size:19px;font-weight:600;font-variant-numeric:tabular-nums}
+.cur{margin:24px 0 0;padding:20px 0 0;border-top:1px solid var(--rule)}
+.cur h2{font-size:24px;line-height:1.2;margin:8px 0 8px}
+.cur p{margin:0 0 6px;font-size:16px}
+.cur .route{color:var(--soft)}
+.cur .fare{font-weight:600}
+.cur .badge{margin:0}
+.acts{display:grid;gap:10px;margin:24px 0 0}
+.acts button{font:inherit;font-weight:600;min-height:50px;padding:8px 16px;border-radius:25px;border:1px solid #4a4a4a;background:none;color:var(--ink);cursor:pointer}
+.acts .main{background:var(--c);border-color:var(--c);color:var(--on)}
+#now .go{flex:none;font-size:13px;font-weight:700;color:#171717;background:#cdb8f7;border-radius:14px;padding:4px 12px}
 @media (prefers-reduced-motion:reduce){.row .chev{transition:none}}
 </style>
 </head>
 <body>
 <header id="hero"></header>
 <nav aria-label="Trip days"><div class="in" role="tablist" id="tabs"></div></nav>
-<button id="now" type="button" aria-label="Go to the current stop"></button>
+<button id="now" type="button" aria-label="Open Live"></button>
 <main class="in" id="view" tabindex="-1"></main>
 <script>
-// at: rough clock time for stops without a fixed one. t: time, h: title, r: route, n: note, m: map destination, f: MTR ride [from, to, adult fare in HK$], picks: choose one of these, o: optional
+// at: rough clock time for stops without a fixed one. t: time, h: title, r: route, n: note, m: map destination, f: ride [from, to, adult fare in HK$, name if not the MTR], picks: choose one of these, o: optional
 const days=[
 {id:"27",dow:"Sun",title:"Arrive, market and harbour lights",
 stops:[
 {t:"04:00",h:"Be at the airport",n:"Passports, eTravel QR code and boarding passes ready."},
 {t:"07:10",h:"Fly to Hong Kong",n:"Lands 09:45."},
-{t:"10:45",h:"Airport to Causeway Bay",r:"A11 bus, 60 to 75 min. Faster option: Airport Express to Hong Kong Station, then a taxi.",fares:"A11 bus fare: about HK$42 (₱344)<br>Airport Express fare: HK$120.00 (about ₱984), plus the taxi",m:"Causeway Bay MTR Station, Hong Kong"},
+{f:["Airport","Causeway Bay",41.9,"A11 bus"],t:"10:45",h:"A11 bus to Causeway Bay",r:"From the airport's Ground Transportation Centre to the Sugar Street stop on Yee Wo Street. About 75 min.",n:"Comes about every 20 min. There are racks for your luggage.",m:"Sugar Street, Causeway Bay, Hong Kong"},
 {t:"12:00",h:"Drop bags, then lunch",n:"Ask if the room is ready early."},
 {t:"13:00",h:"Causeway Bay Christmas market",n:"Last day. Open 12:00 to 21:00, from Hysan Place to Leighton Road.",r:"Causeway Bay MTR, Exit F2.",m:"Hysan Place, Causeway Bay, Hong Kong"},
-{t:"14:30",h:"Check in and nap",n:"Depends on when the room is ready."},
-{f:["Causeway Bay","Tsim Sha Tsui",13.2],t:"18:00",h:"MTR to Tsim Sha Tsui",r:"Island Line to Admiralty, then Tsuen Wan Line to Tsim Sha Tsui. About 20 min."},
-{t:"18:30",h:"Winter Wonderland light shows",n:"All shows are on tonight, 18:00 to 01:00. See the Space Museum crystal ball, the Museum of Art and the Cultural Centre.",m:"Hong Kong Cultural Centre, Tsim Sha Tsui"},
-{t:"19:30",h:"Dinner in Tsim Sha Tsui"},
+{t:"15:00",h:"Check in and nap",n:"Depends on when the room is ready."},
+{f:["Causeway Bay","Tsim Sha Tsui",13.2],t:"18:00",h:"MTR to Tsim Sha Tsui",r:"Island Line to Admiralty, then Tsuen Wan Line to Tsim Sha Tsui. About 20 min.",m:"Tsim Sha Tsui MTR Station, Hong Kong"},
+{t:"18:30",h:"Winter Wonderland light shows",n:"All shows are on tonight, 18:00 to 01:00. There are three spots close together by the harbour: the Space Museum crystal ball, the Museum of Art, and the Cultural Centre with the Clock Tower.",m:"Hong Kong Cultural Centre, Tsim Sha Tsui"},
+{t:"19:15",h:"Avenue of Stars",n:"A short harbour walk right beside the light shows, with the city lights across the water.",m:"Avenue of Stars, Tsim Sha Tsui, Hong Kong"},
+{t:"19:45",h:"Dinner in Tsim Sha Tsui"},
 {f:["Tsim Sha Tsui","Causeway Bay",13.2],t:"21:30",h:"Back at the hotel",r:"Tsuen Wan Line to Admiralty, then Island Line to Causeway Bay.",m:"Causeway Bay MTR Station, Hong Kong"}]},
 {id:"28",dow:"Mon",title:"Big Buddha, Citygate, Mong Kok",
 stops:[
 {f:["Causeway Bay","Tung Chung",24.3],t:"08:30",h:"MTR to Tung Chung",r:"Island Line to Central, walk to Hong Kong Station, then Tung Chung Line to the last stop. About 1 hr.",m:"Tung Chung MTR Station, Hong Kong"},
-{t:"10:00",h:"Cable car up",n:"Open 09:00 to 18:00 today. Check that it is running before you leave. Buy only from the official site or ticket office. Disability discounts are sold only at the ticket office, with proof.",m:"Ngong Ping 360 Tung Chung Terminal"},
+{f:["Tung Chung","Ngong Ping",20.4,"Bus 23"],t:"09:45",h:"Bus 23 to Big Buddha",r:"From Tat Tung Road Bus Terminus, by Tung Chung MTR, to the last stop. About 50 min.",n:"Bank cards may not work on this bus. Bring exact cash or an Octopus card, for the ride back too. The road is winding, so take motion sickness medicine before the ride if you need it. A blue taxi is an easier but pricier option.",m:"Tung Chung Tat Tung Road Bus Terminus, Hong Kong"},
 {t:"10:45",h:"Big Buddha and Po Lin Monastery",n:"There are 268 steps. You can skip them and enjoy the view from the plaza.",m:"Tian Tan Buddha, Ngong Ping, Hong Kong"},
 {t:"12:30",h:"Lunch in Ngong Ping"},
-{t:"13:30",h:"Cable car down"},
-{t:"14:15",h:"Citygate Outlets",n:"About 2 hours, with a sit-down break.",m:"Citygate Outlets, Tung Chung, Hong Kong"},
+{f:["Ngong Ping","Tung Chung",20.4,"Bus 23"],t:"13:30",h:"Bus 23 to Tung Chung",r:"From Ngong Ping to the last stop, Tat Tung Road. About 50 min.",n:"Pay with exact cash or Octopus. There may be a queue, so go to the bus stop a little early.",m:"Ngong Ping Bus Terminus, Hong Kong"},
+{t:"14:30",h:"Citygate Outlets",n:"Next to the bus terminus and Tung Chung MTR. About 2 hours, with a sit-down break.",m:"Citygate Outlets, Tung Chung, Hong Kong"},
 {f:["Tung Chung","Mong Kok",18.7],t:"16:30",h:"MTR to Mong Kok",r:"Tung Chung Line to Lai King, then Tsuen Wan Line to Mong Kok. About 45 min.",n:"Tired or lots of bags? Go to the hotel first.",m:"Mong Kok MTR Station, Hong Kong",o:1},
-{t:"17:15",h:"Sit-down dinner",o:1},
-{t:"18:30",h:"Ladies' Market and street food",n:"Bring cash, and keep your bag in front of you.",m:"Ladies' Market, Tung Choi Street, Mong Kok",o:1},
+{t:"17:15",h:"Sneaker Street",n:"Fa Yuen Street, a short walk from the MTR and Ladies' Market.",m:"Sneaker Street, Fa Yuen Street, Mong Kok, Hong Kong",o:1},
+{t:"18:00",h:"Sit-down dinner",o:1},
+{t:"19:00",h:"Ladies' Market and street food",n:"Bring cash, and keep your bag in front of you.",m:"Ladies' Market, Tung Choi Street, Mong Kok",o:1},
 {f:["Mong Kok","Causeway Bay",13.2],t:"20:30",h:"Back at the hotel",r:"Tsuen Wan Line to Admiralty, then Island Line to Causeway Bay.",m:"Causeway Bay MTR Station, Hong Kong"}]},
 {id:"29",dow:"Tue",title:"Shopping, The Peak, Central",
 stops:[
@@ -130,10 +159,13 @@ stops:[
 stops:[
 {t:"10:00",h:"Brunch",n:"Causeway Bay, or Tai Hang for cafés.",m:"Tai Hang, Hong Kong"},
 {t:"12:00",h:"Check out and leave bags"},
-{t:"13:00",h:"Victoria Park or a café",m:"Victoria Park, Causeway Bay, Hong Kong"},
-{t:"16:30",h:"Collect bags"},
-{f:["Hong Kong Station","Airport",120],t:"17:00",h:"Leave for the airport",r:"Taxi to Hong Kong Station, then Airport Express.",n:"Roads may close early for the New Year countdown, so do not leave late.",m:"Hong Kong Station Airport Express"},
-{t:"18:15",h:"Be at the airport",m:"Hong Kong International Airport"},
+{t:"13:00",h:"Victoria Park or shopping",n:"Pick whichever you feel like. Your bags are at the hotel, so be back by 16:00.",picks:[
+{h:"Victoria Park",n:"The easiest choice. Take a slow walk, sit down, then stop at a café nearby.",fare:"No MTR needed",m:"Victoria Park, Causeway Bay, Hong Kong"},
+{h:"Causeway Bay shopping",n:"Hysan Place, Times Square and Fashion Walk. Close to your bags.",fare:"No MTR needed",m:"Times Square, Causeway Bay, Hong Kong"},
+{h:"Tsim Sha Tsui shopping",n:"Harbour City and K11 MUSEA. It gets crowded before the New Year countdown, so start heading back by 15:00.",fare:"MTR fare: HK$13.20 (about ₱108) each way",m:"Harbour City, Tsim Sha Tsui, Hong Kong"}]},
+{t:"16:00",h:"Collect bags"},
+{f:["Causeway Bay","Airport",41.9,"A11 bus"],t:"16:30",h:"A11 bus to the airport",r:"From the Cannon Street stop on Gloucester Road to the Airport Terminal 2 stop. About 75 min.",n:"Comes about every 20 min. It is New Year's Eve, so do not leave late. If traffic is bad or the bus is diverted, take a taxi to Hong Kong Station, then the Airport Express (HK$120).",m:"Cannon Street, Gloucester Road, Causeway Bay, Hong Kong"},
+{t:"18:00",h:"Check in at Terminal 2",n:"Cebu Pacific is at Aisle R. Counters close about 20:15. After check-in, take the airport train to the gates.",m:"Hong Kong International Airport Terminal 2"},
 {t:"21:15",h:"Fly home",n:"Lands 23:35. Have your ride home booked."}]}];
 const high={28:"Big Buddha is on a hill, so it will feel colder there.",29:"The Peak is on a hill, so it will feel colder there."};
 // MTR's official adult fares for Octopus and contactless bank cards, checked 25 Dec 2026.
@@ -152,19 +184,31 @@ const map=q=>"https://www.google.com/maps/dir/?api=1&travelmode=transit&destinat
 const hk=()=>{const d=new Date(Date.now()+288e5);return{date:d.toISOString().slice(0,10),time:d.toISOString().slice(11,16)}};
 // Every stop in order, with its real start time. Hong Kong is UTC+8 whatever the phone is set to.
 const flat=days.flatMap(d=>d.stops.map((s,i)=>({day:d.id,i,s,ms:Date.parse(`2026-12-${d.id}T${s.at||s.t}:00+08:00`)})));
+// Set when someone taps Done or Still at: the stop to show, until the plan catches up.
+let moved=null;
+try{moved=JSON.parse(store.get("hklive"))}catch(e){}
+function setMoved(v){moved=v;store.set("hklive",JSON.stringify(v))}
+function clockAt(){const n=flat.findIndex(x=>x.ms>Date.now());return(n<0?flat.length:n)-1}
 function where(){
-  const t=Date.now(),day=hk().date,n=flat.findIndex(x=>x.ms>t),next=n<0?null:flat[n],last=n<0?flat[flat.length-1]:flat[n-1];
-  return{now:last&&day==="2026-12-"+last.day?last:null,next,over:!next&&day>"2026-12-31"};
+  const day=hk().date,today=x=>!!x&&day==="2026-12-"+x.day;
+  if(moved&&(Date.now()>=moved.until||!today(flat[moved.i])))setMoved(null);
+  const i=moved?moved.i:clockAt(),last=flat[i],next=flat[i+1]||null;
+  return{i,now:today(last)?last:null,next,start:moved?moved.start:last&&last.ms,over:!next&&day>"2026-12-31"};
+}
+function moveTo(i){
+  const k=clockAt();
+  setMoved(i===k?null:{i,start:Date.now(),until:i>k?flat[i].ms:k+1<flat.length?flat[k+1].ms:9e15});
+  refresh();scrollTo(0,0);
 }
 function wait(ms){
   const m=Math.ceil((ms-Date.now())/6e4),h=Math.floor(m/60);
-  return m>=2880?`in ${Math.floor(m/1440)} days`:h?`in ${h} hr${m%60?` ${m%60} min`:""}`:`in ${m} min`;
+  return m<0?`${-m} min late`:m===0?"now":m>=2880?`in ${Math.floor(m/1440)} days`:h?`in ${h} hr${m%60?` ${m%60} min`:""}`:`in ${m} min`;
 }
 function bar(){
   const w=where(),x=w.next,day=x&&days.find(d=>d.id===x.day);
   const same=x&&hk().date==="2026-12-"+x.day;
   const nx=x?`Next: ${same?"":day.dow+" "+x.day+", "}${x.s.at?x.s.h:`${x.s.t} ${x.s.h} (${wait(x.ms)})`}`:"";
-  $("#now").innerHTML=`<span>${w.over?"<b>The trip is over. Welcome home!</b>":(w.now?`<b>Now: ${w.now.s.h}</b>`:"")+`<span class="nx">${nx}</span>`}</span>`;
+  $("#now").innerHTML=`<span><span>${w.over?"<b>The trip is over. Welcome home!</b>":(w.now?`<b>Now: ${w.now.s.h}</b>`:"")+`<span class="nx">${nx}</span>`}</span>${w.over?"":'<span class="go">Live</span>'}</span>`;
 }
 function focusNow(){
   const w=where(),x=w.now||w.next;
@@ -183,7 +227,7 @@ function row(key,left,title,details,cur){
 const directions=m=>`<a class="map" href="${map(m)}" target="_blank" rel="noopener">Directions</a>`;
 function details(s){
   return (s.n?`<p>${s.n}</p>`:"")+(s.r?`<p class="route">${s.r}</p>`:"")
-    +(s.f?`<p class="fare">${s.f[1]==="Airport"?"Airport Express":"MTR"} fare: ${hkd(s.f[2])} (about ${peso(s.f[2])})</p>`:"")
+    +(s.f?`<p class="fare">${s.f[3]||(s.f[1]==="Airport"?"Airport Express":"MTR")} fare: ${hkd(s.f[2])} (about ${peso(s.f[2])})</p>`:"")
     +(s.fares?`<p class="fare">${s.fares}</p>`:"")
     +(s.picks?`<ul class="picks">${s.picks.map(x=>`<li><b>${x.h}</b><span>${x.n}</span><span class="fare">${x.fare}</span>${directions(x.m)}</li>`).join("")}</ul>`:"")
     +(s.m?directions(s.m):"");
@@ -193,6 +237,8 @@ function dayHTML(d){
   return `<ol class="rows">${wxHTML(d.id)}${d.stops.map((s,i)=>row(d.id+"-"+i,`<span class="t">${s.t}</span>`,s.h+(s.o?' <span class="opt">optional</span>':"")+(i===cur?' <span class="badge">Now</span>':""),details(s),i===cur)).join("")}</ol>`;
 }
 view.onclick=e=>{
+  const a=e.target.closest(".acts button");
+  if(a)return a.id==="done"?moveTo(where().i+1):a.id==="still"?moveTo(where().i-1):focusNow();
   const b=e.target.closest("button.row");if(!b)return;
   const on=b.getAttribute("aria-expanded")!=="true";
   opened[b.dataset.key]=on;b.setAttribute("aria-expanded",on);$("#d"+b.dataset.key).hidden=!on;
@@ -236,13 +282,45 @@ const hkd=n=>"HK$"+n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFrac
 const all=days;
 tabs.innerHTML=all.map(d=>`<button role="tab" id="t${d.id}" aria-controls="view" data-id="${d.id}">${d.dow}<b>${d.id}</b></button>`).join("");
 let shown;
+// Live: one screen for walking around. It opens by itself during the trip.
+let live=false,drawn="";
+const tripOn=()=>{const d=hk().date;return d>="2026-12-27"&&d<="2026-12-31"};
+const draw=html=>{if(html!==drawn){drawn=html;view.innerHTML=html}};
+function count(ms){
+  const m=Math.ceil((ms-Date.now())/6e4),a=Math.abs(m),h=Math.floor(a/60),u=(n,t)=>`${n}<small>${t}</small>`;
+  if(m===0)return"Now";
+  if(a>=2880)return u(Math.floor(a/1440),"days");
+  return(h?u(h,"hr"):"")+(a%60||!h?u(a%60,"min"):"")+(m<0?"<small>late</small>":"");
+}
+function liveHTML(w){
+  const x=w.next,n=w.now,s=x&&x.s,shownDay=days.find(d=>d.id===(n||x||flat[flat.length-1]).day);
+  const other=x&&hk().date!=="2026-12-"+x.day,ride=s&&s.r&&s.r.match(/\d+(?: to \d+)? (?:hr|min)/);
+  const facts=x?[[s.f?"Leave":"Time",(other?days.find(d=>d.id===x.day).dow+" ":"")+s.t]].concat(s.f?[["Fare",hkd(s.f[2])]]:[],ride?[["Ride",ride[0]]]:[]):[];
+  const done=n&&x&&x.day===n.day,prev=n&&flat[w.i-1]&&flat[w.i-1].day===n.day?flat[w.i-1]:null;
+  const pct=n&&x&&!other?Math.max(0,Math.min(100,Math.round((Date.now()-w.start)/Math.max(1,x.ms-w.start)*100))):null;
+  return `<div class="top"><h1>Live, ${shownDay.dow} ${shownDay.id} Dec</h1><a class="back" href="../">All trips</a></div>`
+    +(x?`<p class="up">Next<b>${s.h}</b></p><p class="count">${count(x.ms)}</p>${pct===null?"":`<div class="prog"><i style="width:${x.ms<=Date.now()?100:pct}%"></i></div>`}<dl class="facts">${facts.map(f=>`<div><dt>${f[0]}</dt><dd>${f[1]}</dd></div>`).join("")}</dl>`:`<p class="up">Next<b>That was the last stop of the trip</b></p>`)
+    +(n?`<section class="cur"><span class="badge">Now</span><h2>${n.s.h}</h2>${details(n.s)}</section>`:s&&details(s)?`<section class="cur">${details(s)}</section>`:"")
+    +`<div class="acts">${done?'<button type="button" class="main" id="done">Done, show next</button>':""}${prev?`<button type="button" id="still">Still at: ${prev.s.h}</button>`:""}<button type="button" id="full">See full day</button></div>`;
+}
+function setLive(on){live=on;document.documentElement.classList.toggle("live",on)}
+function showLive(scroll){
+  const w=where(),today=hk().date.slice(8);
+  setLive(true);
+  tabs.querySelectorAll("button").forEach(b=>{b.setAttribute("aria-selected","false");b.classList.toggle("today",tripOn()&&b.dataset.id===today)});
+  history.replaceState(null,"","#live");
+  draw(liveHTML(w));
+  if(scroll)scrollTo(0,0);
+}
+const start=()=>tripOn()?showLive(true):focusNow();
 function show(id,scroll){
   const d=all.find(x=>x.id===id)||all[0];
   if(shown!==d.id){
     shown=d.id;
     $("#hero").innerHTML=`<img src="photos/${d.id}.jpg" alt=""><div><a class="back" href="../">All trips</a><p>Hong Kong, ${d.dow} ${d.id} Dec</p><h1>${d.title}</h1></div>`;
   }
-  view.innerHTML=dayHTML(d);
+  setLive(false);
+  draw(dayHTML(d));
   tabs.querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected",b.dataset.id===d.id));
   history.replaceState(null,"","#"+d.id);
   if(scroll)scrollTo(0,0);
@@ -258,7 +336,7 @@ tabs.onclick=e=>{const b=e.target.closest("button");if(b)go(b.dataset.id)};
 let from=null;
 addEventListener("touchstart",e=>{const t=e.touches[0];from=e.touches.length===1&&t.clientX>24&&t.clientX<innerWidth-24&&!e.target.closest("nav")?{x:t.clientX,y:t.clientY,at:Date.now()}:null},{passive:true});
 addEventListener("touchend",e=>{
-  if(!from)return;
+  if(!from||live)return;
   const t=e.changedTouches[0],x=t.clientX-from.x,y=t.clientY-from.y,quick=Date.now()-from.at<700;
   from=null;
   if(!quick||Math.abs(x)<60||Math.abs(x)<Math.abs(y)*1.8)return;
@@ -266,8 +344,8 @@ addEventListener("touchend",e=>{
   if(next)go(next.id);
 },{passive:true});
 try{const w=JSON.parse(store.get("hkwx"));if(w&&w.days&&w.updated>wx.updated)wx=w}catch(e){}
-$("#now").onclick=focusNow;
-bar();focusNow();
+$("#now").onclick=()=>where().over?focusNow():showLive(true);
+bar();start();
 // Load the other days' photos early so changing day does not flash
 days.forEach(d=>{new Image().src=`photos/${d.id}.jpg`});
 // Keep the label right while open, without moving the page under someone who is reading.
@@ -275,15 +353,16 @@ let hiddenAt=0;
 function refresh(){
   bar();
   const y=scrollY,at=document.activeElement&&document.activeElement.id;
-  show(location.hash.slice(1));scrollTo(0,y);
+  if(live)showLive();else show(shown);
+  scrollTo(0,y);
   const el=at&&document.getElementById(at);if(el)el.focus({preventScroll:true});
 }
-setInterval(()=>{if(!document.hidden)refresh()},6e4);
+setInterval(()=>{if(!document.hidden)refresh()},15e3);
 setInterval(()=>{if(!document.hidden)loadWx()},18e5);
 loadWx();
 document.addEventListener("visibilitychange",()=>{
   if(document.hidden)hiddenAt=Date.now();
-  else if(Date.now()-hiddenAt>6e5){bar();focusNow();loadWx()}
+  else if(Date.now()-hiddenAt>6e5){bar();start();loadWx()}
   else refresh();
 });
 try{sessionStorage.setItem("trips-open","1")}catch(e){}
