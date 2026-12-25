@@ -4,88 +4,64 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#101a44">
+<meta name="theme-color" content="#171717">
 <title>Hong Kong Trip</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
-:root{--c:#3a4fa3;--ink:#1b1f2a;--soft:#5a6070;--link:var(--c);--rail:var(--c);--bg:color-mix(in srgb,var(--c) 6%,#fff);--card:#fff;--rule:color-mix(in srgb,var(--c) 18%,#fff);--tip:color-mix(in srgb,var(--c) 11%,#fff)}
-@media (prefers-color-scheme:dark){:root{--ink:#f0f1f5;--soft:#adb2c0;--link:color-mix(in srgb,var(--c) 45%,#fff);--rail:color-mix(in srgb,var(--c) 72%,#fff);--bg:color-mix(in srgb,var(--c) 9%,#101116);--card:color-mix(in srgb,var(--c) 14%,#181a20);--rule:color-mix(in srgb,var(--c) 28%,#24262e);--tip:color-mix(in srgb,var(--c) 24%,#16181e)}}
+/* Lilac (--now) only marks the current stop. Sky blue (--tip) only marks Directions. Both need dark text. */
+:root{--c:#171717;--on:#fff;--now:#cdb8f7;--ink:#171717;--soft:#5f5f5f;--link:#171717;--bg:#fff;--rule:#e5e5e5;--tip:#dff1fd}
+@media (prefers-color-scheme:dark){:root{--c:#f2f2f2;--on:#121212;--ink:#f2f2f2;--soft:#ababab;--link:#f2f2f2;--bg:#121212;--rule:#2e2e2e;--tip:#a9daf9}}
 *,*:before,*:after{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(68px + env(safe-area-inset-bottom));overflow-x:hidden;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 button,nav,.map,.back{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 button:active,.map:active{opacity:.7}
 .in{max-width:640px;margin:0 auto}
-header{position:relative;height:clamp(300px,82vw,400px);max-width:640px;margin:0 auto;overflow:hidden;color:#fff}
-header>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-header div{position:relative;padding:calc(20px + env(safe-area-inset-top)) 20px 0}
+header{position:relative;height:clamp(300px,82vw,400px);max-width:640px;margin:0 auto;overflow:hidden;color:#fff;border-radius:0 0 24px 24px}
+header{background:#171717}
+header>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+header:after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.72),rgba(0,0,0,.38) 48%,transparent 78%);pointer-events:none}
+header div{position:relative;z-index:1;padding:calc(20px + env(safe-area-inset-top)) 20px 0}
 .back{position:absolute;right:20px;top:calc(9px + env(safe-area-inset-top));display:inline-flex;align-items:center;min-height:44px;color:#fff;font-size:14px;font-weight:600;text-underline-offset:3px}
 header p{margin:0;font-size:14px;font-weight:600}
 header h1{font-size:clamp(30px,9vw,42px);line-height:1.05;font-weight:800;letter-spacing:-.02em;margin:6px 0 0;max-width:11em;text-wrap:balance}
-nav{position:fixed;left:0;right:0;bottom:0;z-index:3;background:var(--card);border-top:1px solid var(--rule);padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -4px 18px color-mix(in srgb,var(--c) 14%,transparent)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:3;background:var(--bg);border-top:1px solid var(--rule);padding-bottom:env(safe-area-inset-bottom)}
 nav .in{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:8px}
-nav [role=tab]{font:inherit;font-size:12px;line-height:1.2;min-height:50px;padding:4px 0;border:0;border-radius:12px;background:none;color:var(--soft);cursor:pointer}
+nav [role=tab]{font:inherit;font-size:12px;line-height:1.2;min-height:50px;padding:4px 0;border:0;border-radius:14px;background:none;color:var(--soft);cursor:pointer}
 nav [role=tab] b{display:block;font-size:18px;color:var(--ink)}
-nav [aria-selected=true],nav [aria-selected=true] b{color:#fff}
+nav [aria-selected=true],nav [aria-selected=true] b{color:var(--on)}
 nav [aria-selected=true]{background:var(--c)}
-#now{position:sticky;top:0;z-index:2;display:block;width:100%;border:0;background:var(--tip);color:var(--ink);font:inherit;font-size:14px;line-height:1.35;text-align:left;padding:8px 20px;min-height:44px;cursor:pointer}
-#now span{display:block;max-width:600px;margin:0 auto}
+#now{position:sticky;top:0;z-index:2;display:block;width:100%;border:0;border-bottom:1px solid var(--rule);background:var(--bg);color:var(--ink);font:inherit;font-size:14px;line-height:1.35;text-align:left;padding:9px 20px;min-height:48px;cursor:pointer}
+#now>span{display:block;max-width:600px;margin:0 auto}
+#now b{display:block;font-size:16px;color:var(--link)}
 #now .nx{color:var(--soft)}
-button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #d99a1c;outline-offset:2px}
-main{padding:22px 20px 56px}
+button:focus-visible,a:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+main{padding:0 20px 40px}
 main:focus{outline:none}
-.sub{color:var(--soft);margin:0 0 22px;font-size:17px}
-ol.stops{list-style:none;margin:0 0 8px;padding:0}
-.stop{display:grid;grid-template-columns:36px 1fr;column-gap:14px;scroll-margin-top:72px}
-.rail{position:relative;color:var(--rail)}
-.rail:before{content:"";position:absolute;left:17px;top:0;bottom:0;border-left:2px dashed var(--rail);opacity:.45}
-.stop:last-child .rail:before{display:none}
-.dot{position:relative;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:2px solid var(--rail)}
-.dot svg{width:18px;height:18px}
-.key .dot,.current .dot{background:var(--c);border-color:var(--c);color:#fff}
-.body{padding-bottom:24px;min-width:0}
-.time{font-size:14px;font-weight:700;color:var(--link);font-variant-numeric:tabular-nums;line-height:1.3}
-.body h2{font-size:18px;line-height:1.3;margin:0}
-.body p{margin:4px 0 0;font-size:15px}
-.route{color:var(--soft)}
-.fare{font-weight:600}
-.opt{font-weight:400;color:var(--soft)}
-.now{display:none;font-size:12px;font-weight:700;color:#fff;background:#b3261e;border-radius:6px;padding:1px 7px;margin-left:6px}
-.current .now{display:inline-block}
-.current .body{background:var(--card);border-radius:14px;padding:12px 14px;margin:-8px 0 22px;box-shadow:0 2px 14px color-mix(in srgb,var(--c) 22%,transparent)}
+.rows{list-style:none;margin:0;padding:0}
+.rows>li{border-bottom:1px solid var(--rule);scroll-margin-top:84px}
+.rows h2{margin:0;font-size:17px;line-height:1.35;font-weight:600}
+.row{display:grid;grid-template-columns:52px 1fr 20px;gap:12px;align-items:center;width:100%;min-height:60px;padding:14px 0;border:0;background:none;color:inherit;font:inherit;text-align:left}
+button.row{cursor:pointer}
+.row .t{font-size:15px;color:var(--link);font-variant-numeric:tabular-nums}
+.row .wi{display:flex}
+.row .wi svg{width:32px;height:32px}
+.row .chev{width:20px;height:20px;color:var(--soft);transition:transform .15s}
+.row[aria-expanded=true] .chev{transform:rotate(180deg)}
+.opt{font-weight:400;font-size:14px;color:var(--soft)}
+.badge{display:inline-block;font-size:12px;line-height:1.5;font-weight:700;color:#171717;background:var(--now);border-radius:10px;padding:1px 9px;vertical-align:2px}
+.det{padding:0 0 18px 64px;margin-top:-4px}
+.det p{margin:0 0 6px;font-size:15px}
+.det .route,.det small{color:var(--soft)}
+.det small{display:block;font-size:13px}
+.det .fare{font-weight:600}
 a{color:var(--link)}
-.map{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;padding:0 16px;border-radius:22px;background:var(--tip);font-size:15px;font-weight:600;text-decoration:none}
-.box{background:var(--tip);border-radius:14px;padding:14px 16px;margin:0 0 12px}
-.box h2{font-size:17px;margin:0 0 4px}
-.box p,.box ul{margin:0}
-.box ul{padding-left:20px}
-.box li+li{margin-top:6px}
-.sec{margin:30px 0 10px;font-size:20px}
-.wx{display:grid;grid-template-columns:52px 1fr;gap:2px 14px;background:var(--card);border-radius:16px;padding:14px 16px;margin:0 0 26px;box-shadow:0 2px 14px color-mix(in srgb,var(--c) 14%,transparent)}
-.wx>svg{width:52px;height:52px;grid-row:1/3}
-.wx b{font-size:24px;line-height:1.2;font-variant-numeric:tabular-nums}
-.wx .cur{font-size:15px;color:var(--soft);margin-left:8px}
-.wx p{margin:0;font-size:15px}
-.wx .wear{grid-column:1/3;margin-top:8px;padding-top:10px;border-top:1px solid var(--rule);font-weight:600}
-.wx small{grid-column:1/3;color:var(--soft);font-size:13px;margin-top:4px}
+.map{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;padding:0 18px;border-radius:22px;background:var(--tip);color:#171717;font-size:15px;font-weight:600;text-decoration:none}
 .picks{list-style:none;margin:10px 0 0;padding:0}
-.picks li{padding:10px 0;border-top:1px solid var(--rule)}
-.picks b{display:block}
-.picks span{display:block;font-size:15px}
-@media (prefers-reduced-motion:no-preference){
-.drift{animation:drift 14s ease-in-out infinite alternate}
-.ride{animation:ride 16s ease-in-out infinite alternate}
-.climb{animation:climb 12s ease-in-out infinite alternate}
-.fly{animation:fly 9s ease-in-out infinite alternate}
-.glow{animation:glow 3s ease-in-out infinite alternate}
-.glow:nth-of-type(even){animation-delay:-1.5s}
-}
-@keyframes drift{to{transform:translateX(-90px)}}
-@keyframes ride{to{transform:translate(70px,10.9px)}}
-@keyframes climb{to{transform:translate(90px,-25px)}}
-@keyframes fly{to{transform:translate(20px,-8px)}}
-@keyframes glow{from{opacity:.45}}
+.picks li{padding:12px 0;border-top:1px solid var(--rule)}
+.picks b,.picks span{display:block;font-size:15px}
+@media (prefers-reduced-motion:reduce){.row .chev{transition:none}}
 </style>
 </head>
 <body>
@@ -93,38 +69,34 @@ a{color:var(--link)}
 <nav aria-label="Trip days"><div class="in" role="tablist" id="tabs"></div></nav>
 <button id="now" type="button" aria-label="Go to the current stop"></button>
 <main class="in" id="view" tabindex="-1"></main>
-<script src="scenes.js"></script>
 <script>
-// at: rough clock time for stops without a fixed one. t: time, h: title, r: route, n: note, m: map destination, k: key stop, f: MTR ride [from, to, adult fare in HK$], picks: choose one of these, o: optional
+// at: rough clock time for stops without a fixed one. t: time, h: title, r: route, n: note, m: map destination, f: MTR ride [from, to, adult fare in HK$], picks: choose one of these, o: optional
 const days=[
-{id:"27",dow:"Sun",c:"#3a4fa3",title:"Arrive, market and harbour lights",sub:"An early start, so there is a nap in the middle.",
+{id:"27",dow:"Sun",title:"Arrive, market and harbour lights",
 stops:[
 {t:"04:00",h:"Be at the airport",n:"Passports, eTravel QR code and boarding passes ready."},
-{t:"07:10",h:"Fly to Hong Kong",n:"Lands 09:45.",k:1},
+{t:"07:10",h:"Fly to Hong Kong",n:"Lands 09:45."},
 {t:"10:45",h:"Airport to Causeway Bay",r:"A11 bus, 60 to 75 min. Faster option: Airport Express to Hong Kong Station, then a taxi.",fares:"A11 bus fare: about HK$42 (₱344)<br>Airport Express fare: HK$120.00 (about ₱984), plus the taxi",m:"Causeway Bay MTR Station, Hong Kong"},
 {t:"12:00",h:"Drop bags, then lunch",n:"Ask if the room is ready early."},
-{t:"13:00",h:"Causeway Bay Christmas market",n:"Last day. Open 12:00 to 21:00, from Hysan Place to Leighton Road.",r:"Causeway Bay MTR, Exit F2.",m:"Hysan Place, Causeway Bay, Hong Kong",k:1},
+{t:"13:00",h:"Causeway Bay Christmas market",n:"Last day. Open 12:00 to 21:00, from Hysan Place to Leighton Road.",r:"Causeway Bay MTR, Exit F2.",m:"Hysan Place, Causeway Bay, Hong Kong"},
 {t:"14:30",h:"Check in and nap",n:"Depends on when the room is ready."},
 {f:["Causeway Bay","Tsim Sha Tsui",13.2],t:"18:00",h:"MTR to Tsim Sha Tsui",r:"Island Line to Admiralty, then Tsuen Wan Line to Tsim Sha Tsui. About 20 min."},
-{t:"18:30",h:"Winter Wonderland light shows",n:"All shows are on tonight, 18:00 to 01:00. See the Space Museum crystal ball, the Museum of Art and the Cultural Centre.",m:"Hong Kong Cultural Centre, Tsim Sha Tsui",k:1},
+{t:"18:30",h:"Winter Wonderland light shows",n:"All shows are on tonight, 18:00 to 01:00. See the Space Museum crystal ball, the Museum of Art and the Cultural Centre.",m:"Hong Kong Cultural Centre, Tsim Sha Tsui"},
 {t:"19:30",h:"Dinner in Tsim Sha Tsui"},
-{f:["Tsim Sha Tsui","Causeway Bay",13.2],t:"21:30",h:"Back at the hotel",r:"Tsuen Wan Line to Admiralty, then Island Line to Causeway Bay.",m:"Causeway Bay MTR Station, Hong Kong"}],
-tired:"Do the market and skip Tsim Sha Tsui. The crystal ball and Museum of Art shows stay on until the 30th, 18:00 to 23:00."},
-{id:"28",dow:"Mon",c:"#0f6b66",title:"Big Buddha, Citygate, Mong Kok",sub:"The longest day. Decide about Mong Kok at Citygate.",
+{f:["Tsim Sha Tsui","Causeway Bay",13.2],t:"21:30",h:"Back at the hotel",r:"Tsuen Wan Line to Admiralty, then Island Line to Causeway Bay.",m:"Causeway Bay MTR Station, Hong Kong"}]},
+{id:"28",dow:"Mon",title:"Big Buddha, Citygate, Mong Kok",
 stops:[
 {f:["Causeway Bay","Tung Chung",24.3],t:"08:30",h:"MTR to Tung Chung",r:"Island Line to Central, walk to Hong Kong Station, then Tung Chung Line to the last stop. About 1 hr.",m:"Tung Chung MTR Station, Hong Kong"},
-{t:"10:00",h:"Cable car up",n:"Open 09:00 to 18:00 today. Check that it is running before you leave. Buy only from the official site or ticket office. Disability discounts are sold only at the ticket office, with proof.",m:"Ngong Ping 360 Tung Chung Terminal",k:1},
-{t:"10:45",h:"Big Buddha and Po Lin Monastery",n:"There are 268 steps. You can skip them and enjoy the view from the plaza.",m:"Tian Tan Buddha, Ngong Ping, Hong Kong",k:1},
+{t:"10:00",h:"Cable car up",n:"Open 09:00 to 18:00 today. Check that it is running before you leave. Buy only from the official site or ticket office. Disability discounts are sold only at the ticket office, with proof.",m:"Ngong Ping 360 Tung Chung Terminal"},
+{t:"10:45",h:"Big Buddha and Po Lin Monastery",n:"There are 268 steps. You can skip them and enjoy the view from the plaza.",m:"Tian Tan Buddha, Ngong Ping, Hong Kong"},
 {t:"12:30",h:"Lunch in Ngong Ping"},
 {t:"13:30",h:"Cable car down"},
 {t:"14:15",h:"Citygate Outlets",n:"About 2 hours, with a sit-down break.",m:"Citygate Outlets, Tung Chung, Hong Kong"},
 {f:["Tung Chung","Mong Kok",18.7],t:"16:30",h:"MTR to Mong Kok",r:"Tung Chung Line to Lai King, then Tsuen Wan Line to Mong Kok. About 45 min.",n:"Tired or lots of bags? Go to the hotel first.",m:"Mong Kok MTR Station, Hong Kong",o:1},
 {t:"17:15",h:"Sit-down dinner",o:1},
 {t:"18:30",h:"Ladies' Market and street food",n:"Bring cash, and keep your bag in front of you.",m:"Ladies' Market, Tung Choi Street, Mong Kok",o:1},
-{f:["Mong Kok","Causeway Bay",13.2],t:"20:30",h:"Back at the hotel",r:"Tsuen Wan Line to Admiralty, then Island Line to Causeway Bay.",m:"Causeway Bay MTR Station, Hong Kong"}],
-tired:"Skip Mong Kok tonight, then shorten Citygate. Keep Big Buddha.",
-extra:["Bad weather?","If it is windy or foggy, do Central and The Peak today if the view is clear enough. Move Big Buddha and Citygate to the 29th, and skip the morning shopping that day."]},
-{id:"29",dow:"Tue",c:"#b13c4c",title:"Shopping, The Peak, Central",sub:"An easy shopping morning. Just reach Central by 15:30.",
+{f:["Mong Kok","Causeway Bay",13.2],t:"20:30",h:"Back at the hotel",r:"Tsuen Wan Line to Admiralty, then Island Line to Causeway Bay.",m:"Causeway Bay MTR Station, Hong Kong"}]},
+{id:"29",dow:"Tue",title:"Shopping, The Peak, Central",
 stops:[
 {t:"10:00",h:"Slow breakfast"},
 {t:"11:00",h:"Shopping, then lunch",n:"Pick whichever you feel like. Most shops open around 10:00 to 11:00.",picks:[
@@ -132,34 +104,38 @@ stops:[
 {h:"Tsim Sha Tsui",n:"Harbour City and K11 MUSEA, big malls by the harbour.",fare:"MTR fare: HK$13.20 (about ₱108)",m:"Harbour City, Tsim Sha Tsui, Hong Kong"},
 {h:"Mong Kok",n:"Ladies' Market, Fa Yuen Street sneakers and Langham Place. Stalls get going around noon.",fare:"MTR fare: HK$13.20 (about ₱108)",m:"Mong Kok MTR Station, Hong Kong"}]},
 {t:"14:00",h:"MTR to Central, then a café break",r:"Island Line from Causeway Bay, or Tsuen Wan Line from Tsim Sha Tsui or Mong Kok.",fares:"MTR fare from Causeway Bay: HK$5.90 (about ₱48)<br>From Tsim Sha Tsui: HK$10.60 (about ₱87)<br>From Mong Kok: HK$13.20 (about ₱108)",m:"Central MTR Station, Hong Kong"},
-{t:"15:45",h:"Go up to The Peak",r:"Peak Tram from Garden Road, or a taxi if the queue is long.",m:"Peak Tram Lower Terminus, Garden Road, Hong Kong",k:1},
-{t:"16:30",h:"The Peak and Christmas Village",n:"Sunset is around 17:45, then the city lights. Bring a jacket.",m:"The Peak Tower, Hong Kong",k:1},
+{t:"15:45",h:"Go up to The Peak",r:"Peak Tram from Garden Road, or a taxi if the queue is long.",m:"Peak Tram Lower Terminus, Garden Road, Hong Kong"},
+{t:"16:30",h:"The Peak and Christmas Village",n:"Sunset is around 17:45, then the city lights. Bring a jacket.",m:"The Peak Tower, Hong Kong"},
 {t:"18:30",h:"Dinner in Central"},
 {t:"20:00",h:"Central Christmas Town",n:"Free. Open until 23:30, last entry 23:00. Light show every 30 min.",r:"Central MTR, Exit K.",m:"Statue Square, Central, Hong Kong"},
-{f:["Central","Causeway Bay",5.9],t:"21:00",h:"Back at the hotel",r:"Island Line from Central to Causeway Bay. About 10 min.",m:"Causeway Bay MTR Station, Hong Kong"}],
-tired:"Shop near the hotel or sleep in, then skip Christmas Town if needed. Disneyland is tomorrow."},
-{id:"30",dow:"Wed",c:"#7a3b8f",title:"Disneyland",sub:"Check today's hours and show times in the park app.",
+{f:["Central","Causeway Bay",5.9],t:"21:00",h:"Back at the hotel",r:"Island Line from Central to Causeway Bay. About 10 min.",m:"Causeway Bay MTR Station, Hong Kong"}]},
+{id:"30",dow:"Wed",title:"Disneyland",
 stops:[
-{f:["Causeway Bay","Disneyland",27.9],t:"Early",at:"07:00",h:"Leave 1 hr 30 min before opening",r:"Island Line to Central, walk to Hong Kong Station, Tung Chung Line to Sunny Bay, then the Disneyland Resort Line. About 1 hr.",m:"Hong Kong Disneyland"},
-{t:"Arrive",at:"10:00",h:"Guest Relations, if needed",n:"Ask here about the Disability Access Service for queues. Bring proof.",o:1},
-{t:"Day",at:"10:30",h:"Rides and shows",n:"Christmas castle show, World of Frozen and character greetings. Plan a few sit-down breaks.",k:1},
-{t:"Night",at:"19:30",h:"Momentous night show",n:"Check the time in the app.",o:1},
-{f:["Disneyland","Causeway Bay",27.9],t:"After",at:"21:00",h:"Back at the hotel",r:"Disneyland Resort Line to Sunny Bay, Tung Chung Line to Hong Kong Station, then Island Line from Central.",m:"Causeway Bay MTR Station, Hong Kong"}],
-tired:"Leave before the night show, when the trains are quieter."},
-{id:"31",dow:"Thu",c:"#1f679f",title:"Chill day, then home",sub:"Leave for the airport by 17:00.",
+{f:["Causeway Bay","Disneyland",27.9],t:"08:15",h:"MTR to Disneyland",r:"Island Line to Central, walk to Hong Kong Station, Tung Chung Line to Sunny Bay, then the Disneyland Resort Line. About 1 hr.",m:"Hong Kong Disneyland"},
+{t:"09:30",h:"Line up at the gate",n:"The park is open 10:00 to 21:30 today. Have your tickets and park reservation ready. Show times can change, so check the park app. Tarzan's Treehouse and the railroad's Main Street Station are closed."},
+{t:"10:00",h:"Park opens, World of Frozen first",n:"Go here early, before the queues build up. For the Disability Access Service, ask at Guest Relations first and bring proof."},
+{t:"11:15",h:"Mickey and the Wondrous Book",n:"Indoor show. Be there about 20 to 30 min early. Other times: 12:30, 13:45, 16:30, 17:45 and 19:00."},
+{t:"12:00",h:"Lunch and a sit-down break"},
+{t:"13:30",h:"Mickey and Friends' Christmas Surprise",n:"Christmas show at the castle. Other times: 11:30, 14:45, 16:00 and 17:45."},
+{t:"14:30",h:"Festival of the Lion King",n:"Indoor show. Go straight here after the castle show. Other times: 12:30, 17:00 and 18:45."},
+{t:"15:15",h:"Rides, photos and a snack break"},
+{t:"16:45",h:"Friendtastic! Parade",n:"Find a spot about 20 to 30 min early. The other parade is at 12:30."},
+{t:"17:15",h:"Early dinner"},
+{t:"18:20",h:"Christmas tree lighting"},
+{t:"18:45",h:"More rides, shops and rest"},
+{t:"21:00",h:"Find a spot for the night show"},
+{t:"21:30",h:"Momentous night show",n:"At the castle, right at closing time. The trains will be busy after, so there is no need to rush out."},
+{f:["Disneyland","Causeway Bay",27.9],t:"22:15",h:"MTR back to the hotel",r:"Disneyland Resort Line to Sunny Bay, Tung Chung Line to Hong Kong Station, then Island Line from Central. About 1 hr.",m:"Causeway Bay MTR Station, Hong Kong"}]},
+{id:"31",dow:"Thu",title:"Chill day, then home",
 stops:[
 {t:"10:00",h:"Brunch",n:"Causeway Bay, or Tai Hang for cafés.",m:"Tai Hang, Hong Kong"},
 {t:"12:00",h:"Check out and leave bags"},
 {t:"13:00",h:"Victoria Park or a café",m:"Victoria Park, Causeway Bay, Hong Kong"},
 {t:"16:30",h:"Collect bags"},
-{f:["Hong Kong Station","Airport",120],t:"17:00",h:"Leave for the airport",r:"Taxi to Hong Kong Station, then Airport Express.",n:"Roads may close early for the New Year countdown, so do not leave late.",m:"Hong Kong Station Airport Express",k:1},
+{f:["Hong Kong Station","Airport",120],t:"17:00",h:"Leave for the airport",r:"Taxi to Hong Kong Station, then Airport Express.",n:"Roads may close early for the New Year countdown, so do not leave late.",m:"Hong Kong Station Airport Express"},
 {t:"18:15",h:"Be at the airport",m:"Hong Kong International Airport"},
-{t:"21:15",h:"Fly home",n:"Lands 23:35. Have your ride home booked.",k:1}],
-tired:"Stay near the hotel all day. Nothing is booked until the flight."}];
-const icons={27:"bag plane bus food shop bed train star food bed",28:"train cable sight food cable shop train food shop bed",29:"food shop train cable sight food star bed",30:"train info sight star bed",31:"food bag sight bag train bag plane"};
-for(const k in icons)icons[k]=icons[k].split(" ");
+{t:"21:15",h:"Fly home",n:"Lands 23:35. Have your ride home booked."}]}];
 const high={28:"Big Buddha is on a hill, so it will feel colder there.",29:"The Peak is on a hill, so it will feel colder there."};
-const skyTop={27:"#101a44",28:"#0c4f58",29:"#43205a",30:"#2a1552",31:"#1a4a80"};
 // MTR's official adult fares for Octopus and contactless bank cards, checked 25 Dec 2026.
 const PHP=8.2;
 // Saved forecast, used until the live one loads or when offline.
@@ -192,14 +168,35 @@ function bar(){
 }
 function focusNow(){
   const w=where(),x=w.now||w.next;
+  if(w.now)delete opened[w.now.day+"-"+w.now.i];
   show(x?x.day:"31",true);
   if(w.now&&w.now.i>0)view.querySelector(".current").scrollIntoView({block:"start"});
 }
-const box=(h,p)=>`<div class="box"><h2>${h}</h2><p>${p}</p></div>`;
+// Rows show only the essentials. Tapping one opens its details; the current stop opens by itself.
+const opened={};
+const chev='<svg class="chev" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg>';
+function row(key,left,title,details,cur){
+  if(!details)return `<li${cur?' class="current"':""}><h2 class="row">${left}<span>${title}</span></h2></li>`;
+  const on=opened[key]??cur;
+  return `<li${cur?' class="current"':""}><h2><button class="row" type="button" id="r${key}" data-key="${key}" aria-expanded="${!!on}" aria-controls="d${key}">${left}<span>${title}</span>${chev}</button></h2><div class="det" id="d${key}"${on?"":" hidden"}>${details}</div></li>`;
+}
+const directions=m=>`<a class="map" href="${map(m)}" target="_blank" rel="noopener">Directions</a>`;
+function details(s){
+  return (s.n?`<p>${s.n}</p>`:"")+(s.r?`<p class="route">${s.r}</p>`:"")
+    +(s.f?`<p class="fare">${s.f[1]==="Airport"?"Airport Express":"MTR"} fare: ${hkd(s.f[2])} (about ${peso(s.f[2])})</p>`:"")
+    +(s.fares?`<p class="fare">${s.fares}</p>`:"")
+    +(s.picks?`<ul class="picks">${s.picks.map(x=>`<li><b>${x.h}</b><span>${x.n}</span><span class="fare">${x.fare}</span>${directions(x.m)}</li>`).join("")}</ul>`:"")
+    +(s.m?directions(s.m):"");
+}
 function dayHTML(d){
   const w=where(),cur=w.now&&w.now.day===d.id?w.now.i:-1;
-  return `<p class="sub">${d.sub}</p>${wxHTML(d.id)}<ol class="stops">`+d.stops.map((s,i)=>`<li class="stop${s.k?" key":""}${i===cur?" current":""}"><div class="rail"><div class="dot">${icon(icons[d.id][i])}</div></div><div class="body"><div class="time">${s.t}${s.o?' <span class="opt">optional</span>':""}<span class="now">Now</span></div><h2>${s.h}</h2>${s.n?`<p>${s.n}</p>`:""}${s.r?`<p class="route">${s.r}</p>`:""}${s.f?`<p class="fare">${s.f[1]==="Airport"?"Airport Express":"MTR"} fare: ${hkd(s.f[2])} (about ${peso(s.f[2])})</p>`:""}${s.fares?`<p class="fare">${s.fares}</p>`:""}${s.picks?`<ul class="picks">${s.picks.map(x=>`<li><b>${x.h}</b><span>${x.n}</span><span class="fare">${x.fare}</span><a class="map" href="${map(x.m)}" target="_blank" rel="noopener">Directions</a></li>`).join("")}</ul>`:""}${s.m?`<a class="map" href="${map(s.m)}" target="_blank" rel="noopener">Directions</a>`:""}</div></li>`).join("")+`</ol>`+box("If you're tired",d.tired)+(d.extra?box(...d.extra):"");
+  return `<ol class="rows">${wxHTML(d.id)}${d.stops.map((s,i)=>row(d.id+"-"+i,`<span class="t">${s.t}</span>`,s.h+(s.o?' <span class="opt">optional</span>':"")+(i===cur?' <span class="badge">Now</span>':""),details(s),i===cur)).join("")}</ol>`;
 }
+view.onclick=e=>{
+  const b=e.target.closest("button.row");if(!b)return;
+  const on=b.getAttribute("aria-expanded")!=="true";
+  opened[b.dataset.key]=on;b.setAttribute("aria-expanded",on);$("#d"+b.dataset.key).hidden=!on;
+};
 const esc=t=>String(t).replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
 const sun=(x,y,q)=>`<circle cx="${x}" cy="${y}" r="${q}" fill="#f2b632"/>`,puff='<path d="M14 42a9 9 0 0 1 1-18 13 13 0 0 1 25-1 9.500 9.500 0 0 1 0 19z" fill="#9fb0c4"/>';
 function wxIcon(w){
@@ -208,16 +205,18 @@ function wxIcon(w){
   return `<svg viewBox="0 0 52 52" aria-hidden="true">${wet?puff.replace("<path",'<path transform="translate(0 -6)"')+'<path d="M19 41l-2 6M28 41l-2 6M37 41l-2 6" stroke="#4a90d0" stroke-width="3" stroke-linecap="round"/>':cloudy?sun(35,18,10)+puff:rays+sun(26,26,10)}</svg>`;
 }
 function wear(id,w){
+  const wet=/rain|shower/i.test(w.text),coat=w.lo<=12?"thick jacket":w.lo<=17?"light jacket":"light layers";
   const a=[w.lo<=12?"Wear a thick jacket and a warm layer.":w.lo<=17?"Bring a jacket or sweater.":"Light clothes, plus a layer for the evening."];
-  if(/rain|shower/i.test(w.text))a.push("Pack a small umbrella.");
+  if(wet)a.push("Pack a small umbrella.");
   if(/force ([6-9]|1\d)|to [6-9]\b/i.test(w.wind))a.push("It may be windy.");
   if(high[id])a.push(high[id]);
-  return a.join(" ");
+  return{short:coat+(wet?", umbrella":""),long:a.join(" ")};
 }
 function wxHTML(id){
   const w=wx.days[id];if(!w)return"";
   const u=new Date(Date.parse(wx.updated)+288e5).toISOString(),today=hk().date==="2026-12-"+id;
-  return `<section class="wx" aria-label="Weather">${wxIcon(w)}<div><b>${w.lo} to ${w.hi}°C</b>${today&&tempNow!==null?`<span class="cur">${tempNow}°C now</span>`:""}</div><p>${esc(w.text)}</p><p class="wear">${wear(id,w)}</p><small>Hong Kong Observatory, ${+u.slice(8,10)} ${u.slice(5,7)==="12"?"Dec":"Jan"} ${u.slice(11,16)}</small></section>`;
+  const tip=wear(id,w);
+  return row(id+"-wx",`<span class="wi">${wxIcon(w)}</span>`,`${w.lo} to ${w.hi}°C, ${tip.short}`,`${today&&tempNow!==null?`<p class="fare">${tempNow}°C now</p>`:""}<p>${esc(w.text)}</p><p>${tip.long}</p><small>Hong Kong Observatory, ${+u.slice(8,10)} ${u.slice(5,7)==="12"?"Dec":"Jan"} ${u.slice(11,16)}</small>`);
 }
 const API="https://data.weather.gov.hk/weatherAPI/opendata/weather.php?lang=en&dataType=";
 async function loadWx(){
@@ -241,9 +240,7 @@ function show(id,scroll){
   const d=all.find(x=>x.id===id)||all[0];
   if(shown!==d.id){
     shown=d.id;
-    document.documentElement.style.setProperty("--c",d.c);
-    $("meta[name=theme-color]").content=skyTop[d.id];
-    $("#hero").innerHTML=`<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${scenes[d.id]}</svg><div><a class="back" href="../">All trips</a><p>Hong Kong, ${d.dow} ${d.id} Dec</p><h1>${d.title}</h1></div>`;
+    $("#hero").innerHTML=`<img src="photos/${d.id}.jpg" alt=""><div><a class="back" href="../">All trips</a><p>Hong Kong, ${d.dow} ${d.id} Dec</p><h1>${d.title}</h1></div>`;
   }
   view.innerHTML=dayHTML(d);
   tabs.querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected",b.dataset.id===d.id));
@@ -271,9 +268,16 @@ addEventListener("touchend",e=>{
 try{const w=JSON.parse(store.get("hkwx"));if(w&&w.days&&w.updated>wx.updated)wx=w}catch(e){}
 $("#now").onclick=focusNow;
 bar();focusNow();
+// Load the other days' photos early so changing day does not flash
+days.forEach(d=>{new Image().src=`photos/${d.id}.jpg`});
 // Keep the label right while open, without moving the page under someone who is reading.
 let hiddenAt=0;
-function refresh(){bar();const y=scrollY;show(location.hash.slice(1));scrollTo(0,y)}
+function refresh(){
+  bar();
+  const y=scrollY,at=document.activeElement&&document.activeElement.id;
+  show(location.hash.slice(1));scrollTo(0,y);
+  const el=at&&document.getElementById(at);if(el)el.focus({preventScroll:true});
+}
 setInterval(()=>{if(!document.hidden)refresh()},6e4);
 setInterval(()=>{if(!document.hidden)loadWx()},18e5);
 loadWx();

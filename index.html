@@ -4,42 +4,43 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#f3f4fa" media="(prefers-color-scheme:light)">
-<meta name="theme-color" content="#12141d" media="(prefers-color-scheme:dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#121212" media="(prefers-color-scheme:dark)">
 <title>Trips</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="hong-kong/icon-180.png">
 <link rel="icon" href="hong-kong/icon.svg" type="image/svg+xml">
 <style>
-:root{--bg:#f3f4fa;--card:#fff;--ink:#1b1f2a;--soft:#5a6070;--shade:rgba(58,79,163,.18)}
-@media (prefers-color-scheme:dark){:root{--bg:#12141d;--card:#1d2130;--ink:#f0f1f5;--soft:#adb2c0;--shade:rgba(0,0,0,.4)}}
+:root{--bg:#fff;--ink:#171717;--soft:#5f5f5f;--link:#171717;--rule:#e5e5e5}
+@media (prefers-color-scheme:dark){:root{--bg:#121212;--ink:#f2f2f2;--soft:#ababab;--link:#f2f2f2;--rule:#2e2e2e}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{max-width:640px;margin:0 auto;padding:calc(32px + env(safe-area-inset-top)) 20px 48px}
-h1{font-size:clamp(34px,10vw,46px);line-height:1.05;letter-spacing:-.02em;font-weight:800;margin:0 0 6px}
-.lead{margin:0 0 24px;color:var(--soft);font-size:17px}
-ul{list-style:none;margin:0;padding:0;display:grid;gap:20px}
-.trip{display:block;border-radius:20px;overflow:hidden;background:var(--card);color:inherit;text-decoration:none;box-shadow:0 4px 22px var(--shade)}
-.trip:active{transform:scale(.98)}
-.trip:focus-visible{outline:3px solid #d99a1c;outline-offset:3px}
-.trip svg{display:block;width:100%;height:clamp(190px,52vw,280px)}
-.text{padding:16px 18px 18px}
-h2{font-size:26px;line-height:1.2;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(34px,10vw,46px);line-height:1.05;letter-spacing:-.02em;font-weight:800;margin:0 0 24px}
+ul{list-style:none;margin:0;padding:0}
+li+li{margin-top:24px;padding-top:24px;border-top:1px solid var(--rule)}
+.trip{display:block;color:inherit;text-decoration:none;border-radius:24px}
+.trip:active{opacity:.7}
+.trip:focus-visible{outline:3px solid var(--link);outline-offset:4px}
+.trip img{display:block;object-fit:cover;background:#171717;width:100%;height:clamp(200px,58vw,320px);border-radius:24px}
+.text{padding:16px 0 0}
+h2{font-size:24px;line-height:1.2;letter-spacing:-.01em;margin:0}
 .text p{margin:2px 0 0;color:var(--soft)}
-.text .when{margin-top:10px;color:var(--ink);font-weight:700}
+.text .when{color:var(--link);font-weight:600}
+.credits{margin:40px 0 0;font-size:13px}
+.credits a{display:inline-flex;align-items:center;min-height:44px;color:var(--soft)}
 </style>
 </head>
 <body>
 <main>
 <h1>Trips</h1>
-<p class="lead">Pick an itinerary.</p>
 <ul id="list"></ul>
+<p class="credits"><a href="credits.html">Photo credits</a></p>
 </main>
-<script src="hong-kong/scenes.js"></script>
 <script>
 // To add a trip, make its folder and add a line here. utc is the destination's hours ahead of UTC.
 const trips=[
-{name:"Hong Kong",dir:"hong-kong/",from:"2026-12-27",to:"2026-12-31",dates:"27 to 31 December 2026",utc:8,art:scenes[27]}];
+{name:"Hong Kong",dir:"hong-kong/",from:"2026-12-27",to:"2026-12-31",dates:"27 to 31 December 2026",utc:8,photo:"hong-kong/photos/27.jpg"}];
 function when(t){
   const today=new Date(Date.now()+t.utc*36e5).toISOString().slice(0,10),days=Math.round((Date.parse(t.from)-Date.parse(today))/864e5);
   return today>t.to?"Finished":days<=0?"Happening now":days===1?"Starts tomorrow":`Starts in ${days} days`;
@@ -47,7 +48,7 @@ function when(t){
 function draw(){
   // Current and coming trips first, finished ones last.
   const done=t=>when(t)==="Finished",list=[...trips].sort((a,b)=>done(a)-done(b)||(done(a)?b.from.localeCompare(a.from):a.from.localeCompare(b.from)));
-  document.querySelector("#list").innerHTML=list.map(t=>`<li><a class="trip" href="${t.dir}"><svg viewBox="0 90 400 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${t.art}</svg><div class="text"><h2>${t.name}</h2><p>${t.dates}</p><p class="when">${when(t)}</p></div></a></li>`).join("");
+  document.querySelector("#list").innerHTML=list.map(t=>`<li><a class="trip" href="${t.dir}"><img src="${t.photo}" alt=""><div class="text"><h2>${t.name}</h2><p>${t.dates}</p><p class="when">${when(t)}</p></div></a></li>`).join("");
 }
 // Opened from the home screen icon during a trip: go straight to it. "All trips" still comes back here.
 try{
